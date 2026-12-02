@@ -9,7 +9,7 @@ website: https://github.com/spotweb/spotweb
 repository: https://github.com/francoism90/spotweb
 notes: >-
     Sign in as admin with password admin, change it, and enter your Usenet
-    server under Settings. Until then, the hourly retrieve job fails.
+    server under Settings. Until then, the retrieve job fails.
 
 sources:
     production:
@@ -40,16 +40,12 @@ routes:
         upstream: systemd-spotweb:8000
         description: The web interface
 
-ondemand:
-    port: 8000
-    app_port: 8000
-    idle_timeout: 10min
-
 timers:
     retrieve:
         description: Fetches new spots from the Usenet server
         container: spotweb-retrieve
-        on_calendar: hourly
+        # Every 8 hours (00:00, 08:00, 16:00); use "*-*-* 00/12:00:00" for every 12.
+        on_calendar: "*-*-* 00/8:00:00"
         # Catch up on a missed run after the host was off.
         persistent: true
-        randomized_delay_sec: 5min
+        randomized_delay_sec: 30min
