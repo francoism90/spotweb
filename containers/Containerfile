@@ -1,8 +1,6 @@
-# FrankenPHP 1 with PHP 8.6, pinned so a new PHP release doesn't break the
-# weekly build. Pass --build-arg FRANKENPHP_VERSION=... for another one.
-ARG FRANKENPHP_VERSION=1-php8.6
-
-FROM docker.io/dunglas/frankenphp:${FRANKENPHP_VERSION}
+# FrankenPHP 1 with PHP 8.6 on Debian trixie, pinned so a new PHP release
+# doesn't break the weekly build. Dependabot bumps the tag.
+FROM docker.io/dunglas/frankenphp:1-php8.6-trixie
 
 ARG UID=1000
 ARG GID=1000
@@ -38,11 +36,11 @@ RUN mkdir -p /app \
 RUN cp ${PHP_INI_DIR}/php.ini-production ${PHP_INI_DIR}/php.ini
 
 # Install the PHP extensions Spotweb uses that the base image lacks
-RUN install-php-extensions gd gettext intl mbstring pdo_mysql zip
+RUN install-php-extensions --download-retry=3 gd gettext intl mbstring pdo_mysql zip
 
 # Install additional PHP extensions if specified
 RUN if [ -n "$PHP_EXTENSIONS" ]; then \
-    install-php-extensions $PHP_EXTENSIONS; \
+    install-php-extensions --download-retry=3 $PHP_EXTENSIONS; \
 fi
 
 # Custom PHP configuration

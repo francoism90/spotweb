@@ -18,7 +18,7 @@ if [ "$(id -u)" = '0' ]; then
     fi
 
     # Only when the top-level directory is still owned by someone else:
-    # containers start often (on each first request, and hourly for the
+    # containers start often (on each first request, and for each
     # retrieve job), and /app holds all of Spotweb.
     for dir in /app /data /config; do
         if [ -d "${dir}" ] && [ "$(stat -c '%u:%g' "${dir}")" != "${PUID}:${PGID}" ]; then

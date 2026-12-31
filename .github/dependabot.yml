@@ -4,3 +4,9 @@ updates:
       directory: "/"
       schedule:
           interval: "weekly"
+
+    # The base image, tagged in the FROM line of the Containerfile.
+    - package-ecosystem: "docker"
+      directory: "/containers"
+      schedule:
+          interval: "weekly"

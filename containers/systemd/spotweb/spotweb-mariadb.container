@@ -3,6 +3,11 @@ Description=MariaDB container
 # Started with Spotweb or the retrieve job, and stopped again once neither
 # needs it.
 StopWhenUnneeded=yes
+# Restart=always retries a crash every 5 seconds, which never reaches
+# systemd's default start limit (5 in 10s). Give up after 5 tries in
+# 5 minutes instead, so a broken setup ends up failed, not looping.
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Container]
 Image=docker.io/library/mariadb:latest
