@@ -16,9 +16,9 @@ In [Pods](https://github.com/foxws/pods), open **Install application**,
 **Git repository**, and enter this repository's URL. Pods reads `pods.yml`,
 offers a hostname for the web interface when the host has the Pods proxy, and
 can turn on **On demand** for it. It generates the database password, and
-creates the database once the units are up. It also sets up the hourly retrieve timer from
-the `timers:` section of `pods.yml`, and shows it on the application's page with
-**Run now**.
+creates the database once the units are up. It also sets up the retrieve timer
+from the `timers:` section of `pods.yml`, and shows it on the application's page
+with **Run now**.
 
 ### By hand
 
@@ -30,7 +30,7 @@ starts Spotweb on demand, and the timer that runs the retrieve job:
 printf '%s' "$(openssl rand -base64 24)" | podman secret create spotweb-db-password -
 podman quadlet install --application=spotweb containers/systemd/spotweb
 lpod spotweb ondemand enable --port 8000 --app-port 8000
-echo '{"timers": [{"name": "retrieve", "container": "spotweb-retrieve", "on_calendar": "hourly", "persistent": true, "randomized_delay_sec": "5min"}]}' \
+echo '{"timers": [{"name": "retrieve", "container": "spotweb-retrieve", "on_calendar": "*-*-* 00/8:00:00", "persistent": true, "randomized_delay_sec": "30min"}]}' \
     | lpod spotweb timers set --stdin --json
 ```
 
@@ -49,9 +49,9 @@ enable it with `systemctl --user daemon-reload` and
 ```ini
 [Timer]
 Unit=spotweb-retrieve.service
-OnCalendar=hourly
+OnCalendar=*-*-* 00/8:00:00
 Persistent=true
-RandomizedDelaySec=5min
+RandomizedDelaySec=30min
 
 [Install]
 WantedBy=timers.target
@@ -90,7 +90,7 @@ Pods, or with `lpod spotweb ondemand enable --port PORT --app-port 8000
 
 ### Retrieving spots
 
-`spotweb-retrieve.timer` runs `retrieve.php` every hour in a short-lived
+`spotweb-retrieve.timer` runs `retrieve.php` every 8 hours in a short-lived
 container, starting MariaDB for it if needed. Run it by hand with **Run now** in
 Pods, `lpod spotweb timers run retrieve --json` or
 `systemctl --user start spotweb-retrieve`, and follow it with
